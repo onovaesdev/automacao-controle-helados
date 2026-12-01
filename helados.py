@@ -5,8 +5,8 @@ from openpyxl import load_workbook
 from openpyxl.worksheet.protection import SheetProtection
 
 ARQUIVO_MODELO = "Controle de Helados - Modelo Padrao.xlsx"        
-ARQUIVO_LOJAS  = "exemplo_lista_de_lojas.xlsx"
-PASTA_SAIDA    = "exemplo_mes_do_controle"  
+ARQUIVO_LOJAS  = "lista_de_lojas.xlsx"
+PASTA_SAIDA    = "planilhas_dezembro"  
 
 COL_NOME = "Nome da loja"   
 COL_COD  = "Codigo Linx"    
@@ -32,7 +32,8 @@ def nome_arquivo_seguro(nome):
 
 def gerar_planilha(linha, pasta_saida):
     nome_loja = linha[COL_NOME]
-    codigo    = int(linha[COL_COD])
+    codigo_txt = linha[COL_COD]
+    codigo = int(codigo_txt) if codigo_txt.isdigit() else codigo_txt
 
     # Copia o modelo
     nome_arquivo = nome_arquivo_seguro("Controle de Helados - " + nome_loja) + ".xlsx"
