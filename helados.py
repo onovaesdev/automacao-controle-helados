@@ -9,7 +9,8 @@ ARQUIVO_LOJAS  = "lista_de_lojas.xlsx"
 PASTA_SAIDA    = "planilhas_dezembro"  
 
 COL_NOME = "Nome da loja"   
-COL_COD  = "Codigo Linx"    
+COL_COD  = "Codigo Linx"  
+COL_CONS = "Consultor"  
 
 def ler_lista_lojas(caminho):
     ext = os.path.splitext(caminho)[1].lower()
@@ -21,6 +22,7 @@ def ler_lista_lojas(caminho):
     df = df.dropna(subset=[COL_NOME, COL_COD])
     df[COL_NOME] = df[COL_NOME].str.strip()
     df[COL_COD]  = df[COL_COD].str.strip()
+    df[COL_CONS] = df[COL_CONS].fillna("").str.strip()
     return df
 
 
@@ -33,11 +35,20 @@ def nome_arquivo_seguro(nome):
 def gerar_planilha(linha, pasta_saida):
     nome_loja = linha[COL_NOME]
     codigo_txt = linha[COL_COD]
+    consultor  = linha[COL_CONS].upper()
     codigo = int(codigo_txt) if codigo_txt.isdigit() else codigo_txt
 
-    # Copia o modelo
-    nome_arquivo = nome_arquivo_seguro("Controle de Helados - " + nome_loja) + ".xlsx"
-    destino = os.path.join(pasta_saida, nome_arquivo)
+    # Pasta do consultor (criada automaticamente)
+    nome_pasta = nome_arquivo_seguro("CONSULTOR " + consultor) if consultor else "SEM CONSULTOR"
+    pasta_consultor = os.path.join(pasta_saida, nome_pasta)
+    os.makedirs(pasta_consultor, exist_ok=True)
+
+    # Nome do arquivo com o consultor
+    nome_base = "Controle de Helados - " + nome_loja
+    if consultor:
+        nome_base += " - CONSULTOR " + consultor
+    nome_arquivo = nome_arquivo_seguro(nome_base) + ".xlsx"
+    destino = os.path.join(pasta_consultor, nome_arquivo)
     shutil.copy2(ARQUIVO_MODELO, destino)
 
     wb = load_workbook(destino)
@@ -61,7 +72,7 @@ def gerar_planilha(linha, pasta_saida):
     consolidado.protection.sheet = True
 
     wb.save(destino)
-    return nome_arquivo
+    return os.path.join(nome_pasta, nome_arquivo)
 
 
 def main():
